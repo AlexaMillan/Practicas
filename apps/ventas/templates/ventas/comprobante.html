@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block titulo %}Comprobante #{{ venta.pk }} - Serom SB{% endblock %}
+
+{% block contenido %}
+<style>
+    @media print {
+        .no-imprimir, .navbar, .linea-degradado, footer { display: none !important; }
+        body, .card { background: #fff !important; color: #000 !important; border-color: #999 !important; }
+        .table { --bs-table-bg: #fff; --bs-table-color: #000; --bs-table-border-color: #999; }
+        .text-secondary { color: #444 !important; }
+    }
+</style>
+
+<div class="no-imprimir d-flex flex-wrap gap-2 mb-4">
+    <a href="{% url 'ventas:nueva' %}" class="btn btn-serom">Nueva venta</a>
+    <a href="{% url 'ventas:lista' %}" class="btn btn-outline-light">Historial</a>
+    <button type="button" class="btn btn-outline-light" onclick="window.print()">Imprimir</button>
+</div>
+
+<div class="card mx-auto" style="max-width: 720px;">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+            <div>
+                <h1 class="h3 m-0">Serom SB</h1>
+                <small class="text-secondary">Comprobante de venta</small>
+            </div>
+            <div class="text-end">
+                <div class="fs-5">N.° {{ venta.pk }}</div>
+                {% if venta.estado == "ANULADA" %}
+                <span class="badge text-bg-danger">Anulada</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <dl class="row mb-3">
+            <dt class="col-4 text-secondary fw-normal">Fecha</dt>
+            <dd class="col-8">{{ venta.fecha|date:"d/m/Y H:i" }}</dd>
+            <dt class="col-4 text-secondary fw-normal">Cliente</dt>
+            <dd class="col-8">
+                {% if venta.cliente %}{{ venta.cliente.nombre }}{% if venta.cliente.documento %} ({{ venta.cliente.documento }}){% endif %}{% else %}Cliente de mostrador{% endif %}
+            </dd>
+            <dt class="col-4 text-secondary fw-normal">Atendido por</dt>
+            <dd class="col-8">{{ venta.vendedor.get_full_name|default:venta.vendedor.username }}</dd>
+            <dt class="col-4 text-secondary fw-normal">Método de pago</dt>
+            <dd class="col-8">{{ venta.get_metodo_pago_display }}</dd>
+        </dl>
+
+        <table class="table table-dark align-middle">
+            <thead>
+                <tr>
+                    <th>Producto</th>
+                    <th class="text-end">Cant.</th>
+                    <th class="text-end">Precio</th>
+                    <th class="text-end">Subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for d in detalles %}
+                <tr>
+                    <td>{{ d.variante }}<br><small class="text-secondary">{{ d.variante.sku }}</small></td>
+                    <td class="text-end">{{ d.cantidad }}</td>
+                    <td class="text-end">$ {{ d.precio_unitario|floatformat:"0g" }}</td>
+                    <td class="text-end">$ {{ d.subtotal|floatformat:"0g" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th colspan="3" class="text-end fs-5">Total</th>
+                    <th class="text-end fs-5">$ {{ venta.total|floatformat:"0g" }}</th>
+                </tr>
+            </tfoot>
+        </table>
+
+        {% if venta.observaciones %}
+        <p class="mb-3"><span class="text-secondary">Observaciones:</span> {{ venta.observaciones }}</p>
+        {% endif %}
+
+        <p class="text-secondary small m-0">
+            Comprobante interno de venta. No equivale a factura electrónica.
+        </p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,184 @@
+/* ===== Serom SB: estilos propios ===== */
+
+:root {
+  --serom-negro: #0e1014;
+  --serom-gris: #171a21;
+  --serom-borde: #2a2f3a;
+  --serom-turquesa: #3ccbb5;
+  --serom-amarillo: #f5e90a;
+  --serom-violeta: #6a2cf5;
+  --serom-rosa: #f29cb4;
+  --serom-texto: #f2f4f7;
+  --serom-texto-suave: #9aa3b2;
+  --logo-sb-fondo: #2aa89a;
+  --logo-sb-borde: #0f6b63;
+}
+
+[data-bs-theme="dark"] {
+  --bs-body-bg: var(--serom-negro);
+  --bs-body-color: var(--serom-texto);
+  --bs-secondary-color: var(--serom-texto-suave);
+  --bs-border-color: var(--serom-borde);
+  --bs-link-color-rgb: 60, 203, 181;
+  --bs-link-hover-color-rgb: 245, 233, 10;
+}
+
+body {
+  font-family: "Inter", system-ui, sans-serif;
+}
+
+h1, h2, h3, h4, h5, h6, .titulo {
+  font-family: "Bebas Neue", "Impact", sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+
+/* Logo: etiqueta negra como en las prendas */
+.logo-serom {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  background: #050607;
+  border: 1px solid #2b2f36;
+  border-radius: 0.25em;
+  padding: 0.4em 0.9em 0.35em;
+  line-height: 1;
+  color: #fff;
+  text-decoration: none;
+  font-size: 1rem;
+}
+
+.logo-serom__nombre {
+  display: inline-flex;
+  align-items: center;
+  font-family: "Anton", "Bebas Neue", "Impact", sans-serif;
+  font-size: 1.9em;
+  letter-spacing: 0.03em;
+  color: #eef2f6;
+}
+
+.logo-serom__sb {
+  margin-left: 0.15em;
+  padding: 0.02em 0.22em;
+  background: var(--logo-sb-fondo);
+  border: 0.07em solid var(--logo-sb-borde);
+  border-radius: 0.38em;
+  color: #fff;
+}
+
+.logo-serom__sub {
+  margin-top: 0.3em;
+  font-family: "Inter", sans-serif;
+  font-size: 0.5em;
+  letter-spacing: 0.5em;
+  text-transform: uppercase;
+  color: #aeb7c2;
+}
+
+.logo-grande {
+  font-size: 1.7rem;
+}
+
+/* Barra superior */
+.navbar-serom {
+  background: #000;
+  padding-top: 0.6rem;
+  padding-bottom: 0.6rem;
+}
+
+.linea-degradado {
+  height: 4px;
+  background: linear-gradient(90deg, #4b2be0, #b02bd0, #e0338c);
+}
+
+/* Tarjetas, botones y formularios */
+.card {
+  --bs-card-bg: var(--serom-gris);
+  --bs-card-border-color: var(--serom-borde);
+  border-radius: 1rem;
+}
+
+.btn-serom {
+  background: var(--serom-turquesa);
+  border: 0;
+  color: #000;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-radius: 0.6rem;
+}
+
+.btn-serom:hover,
+.btn-serom:focus {
+  background: var(--serom-amarillo);
+  color: #000;
+}
+
+.form-control:focus {
+  border-color: var(--serom-turquesa);
+  box-shadow: 0 0 0 0.2rem rgba(60, 203, 181, 0.25);
+}
+
+/* Etiqueta para precios y existencias */
+.etiqueta {
+  display: inline-block;
+  background: #000;
+  color: var(--serom-amarillo);
+  font-weight: 700;
+  border: 1px solid var(--serom-borde);
+  border-radius: 0.6rem;
+  padding: 0.15rem 0.6rem;
+}
+
+/* Inicio de sesión: foto a la izquierda y formulario a la derecha */
+.login-contenedor {
+  min-height: 78vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+  border-radius: 1rem;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(106, 44, 245, 0.55), transparent 45%),
+    radial-gradient(circle at 88% 85%, rgba(60, 203, 181, 0.35), transparent 45%),
+    var(--serom-negro);
+}
+
+.login-tarjeta-doble {
+  width: 100%;
+  max-width: 900px;
+  overflow: hidden;
+  border-radius: 1.2rem;
+}
+
+.login-foto {
+  position: relative;
+  min-height: 480px;
+  background-image: url("../img/login-gorros.jpg");
+  background-size: cover;
+  background-position: center;
+}
+
+.login-foto-texto {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 3rem 1.5rem 1.2rem;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.85), transparent);
+  font-family: "Bebas Neue", "Impact", sans-serif;
+  font-size: 1.5rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+/* Colores de las etiquetas de existencias */
+.etiqueta-stock {
+  color: var(--serom-turquesa);
+}
+
+.etiqueta-alerta {
+  color: #ff6b81;
+  border-color: #ff6b81;
+}

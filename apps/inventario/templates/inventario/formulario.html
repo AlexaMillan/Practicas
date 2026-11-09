@@ -1,0 +1,131 @@
+
+{% extends "base.html" %}
+
+{% block titulo %}{{ titulo }} - Serom SB{% endblock %}
+
+{% block contenido %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>{{ titulo }}</h2>
+            <p class="text-muted mb-0">
+                Completa la información del producto y sus existencias.
+            </p>
+        </div>
+
+        <a href="{% url 'inventario:lista' %}" class="btn btn-outline-secondary">
+            Volver al inventario
+        </a>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Información del producto</h5>
+            </div>
+
+            <div class="card-body">
+                {% for field in producto_form %}
+                    {% if field.field.widget.input_type == "checkbox" %}
+                        <div class="form-check mb-3">
+                            {{ field }}
+                            <label class="form-check-label" for="{{ field.id_for_label }}">
+                                {{ field.label }}
+                            </label>
+                            {% for error in field.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="mb-3">
+                            <label for="{{ field.id_for_label }}" class="form-label">
+                                {{ field.label }}
+                            </label>
+                            {{ field }}
+                            {% if field.help_text %}
+                                <div class="form-text">{{ field.help_text }}</div>
+                            {% endif %}
+                            {% for error in field.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Presentación y existencias</h5>
+            </div>
+
+            <div class="card-body">
+                {% for field in variante_form %}
+                    {% if field.field.widget.input_type == "checkbox" %}
+                        <div class="form-check mb-3">
+                            {{ field }}
+                            <label class="form-check-label" for="{{ field.id_for_label }}">
+                                {{ field.label }}
+                            </label>
+                            {% for error in field.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="mb-3">
+                            <label for="{{ field.id_for_label }}" class="form-label">
+                                {{ field.label }}
+                            </label>
+                            {{ field }}
+                            {% if field.help_text %}
+                                <div class="form-text">{{ field.help_text }}</div>
+                            {% endif %}
+                            {% for error in field.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endfor %}
+
+                <div class="mb-3">
+                    <label for="id_cantidad" class="form-label">
+                        Cantidad disponible
+                    </label>
+
+                    <input
+                        type="number"
+                        id="id_cantidad"
+                        name="{% if variante %}cantidad{% else %}cantidad_inicial{% endif %}"
+                        class="form-control"
+                        min="0"
+                        step="1"
+                        value="{{ cantidad_inicial|default:'0' }}"
+                        required
+                    >
+
+                    <div class="form-text">
+                        {% if variante %}
+                            Ingresa la cantidad actualizada. Si cambia, se registrará un ajuste de inventario.
+                        {% else %}
+                            Ingresa las unidades disponibles al registrar el producto.
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2 mb-4">
+            <button type="submit" class="btn btn-serom">
+                {{ accion }}
+            </button>
+
+            <a href="{% url 'inventario:lista' %}" class="btn btn-outline-secondary">
+                Cancelar
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+

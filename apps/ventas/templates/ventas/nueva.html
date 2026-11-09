@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block titulo %}Nueva venta - Serom SB{% endblock %}
+
+{% block contenido %}
+<div class="mb-4">
+    <a href="{% url 'inicio' %}" class="btn btn-serom">← Regresar al inicio</a>
+</div>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h2 m-0">Nueva venta</h1>
+    <a href="{% url 'ventas:lista' %}" class="btn btn-outline-light btn-sm">Ver historial de ventas</a>
+</div>
+
+<div class="row g-4">
+
+    <!-- Productos disponibles -->
+    <div class="col-lg-7">
+        <form method="get" class="d-flex gap-2 mb-3">
+            <input type="search" name="q" value="{{ busqueda }}" class="form-control"
+                   placeholder="Buscar por nombre, marca o SKU" autofocus>
+            <button type="submit" class="btn btn-serom">Buscar</button>
+        </form>
+
+        <div class="card">
+            <div class="table-responsive">
+                <table class="table table-dark table-hover align-middle m-0">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Talla / color</th>
+                            <th>Precio</th>
+                            <th>Stock</th>
+                            <th style="width: 190px;">Agregar</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for v in variantes %}
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">{{ v.producto.nombre }}</div>
+                                <small class="text-secondary">{{ v.sku }}</small>
+                            </td>
+                            <td>{{ v.talla }}{% if v.color %} / {{ v.color }}{% endif %}</td>
+                            <td>$ {{ v.producto.precio_venta|floatformat:"0g" }}</td>
+                            <td>{{ v.stock }}</td>
+                            <td>
+                                <form method="post" action="{% url 'ventas:agregar' %}" class="d-flex gap-1">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="variante_id" value="{{ v.pk }}">
+                                    <input type="hidden" name="q" value="{{ busqueda }}">
+                                    <input type="number" name="cantidad" value="1" min="1" max="{{ v.stock }}"
+                                           class="form-control form-control-sm" aria-label="Cantidad">
+                                    <button type="submit" class="btn btn-sm btn-serom">Agregar</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center text-secondary py-4">
+                                No hay productos con stock que coincidan con la búsqueda.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% if hay_mas %}
+        <p class="text-secondary small mt-2">
+            Se muestran los primeros {{ limite }} resultados. Afina la búsqueda para ver otros.
+        </p>
+        {% endif %}
+    </div>
+
+    <!-- Carrito y cierre de la venta -->
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h4 m-0">Carrito</h2>
+                    {% if lineas %}
+                    <form method="post" action="{% url 'ventas:vaciar' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="q" value="{{ busqueda }}">
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">Vaciar</button>
+                    </form>
+                    {% endif %}
+                </div>
+
+                {% if lineas %}
+                <ul class="list-group list-group-flush mb-3">
+                    {% for l in lineas %}
+                    <li class="list-group-item bg-transparent px-0">
+                        <div class="d-flex justify-content-between gap-2">
+                            <div>
+                                <div class="fw-semibold">{{ l.variante }}</div>
+                                <small class="text-secondary">
+                                    {{ l.cantidad }} × $ {{ l.precio|floatformat:"0g" }}
+                                </small>
+                                {% if l.sin_stock %}
+                                <div><span class="badge text-bg-danger">Solo quedan {{ l.variante.stock }}</span></div>
+                                {% endif %}
+                            </div>
+                            <div class="text-end text-nowrap">
+                                <div>$ {{ l.subtotal|floatformat:"0g" }}</div>
+                                <form method="post" action="{% url 'ventas:quitar' l.variante.pk %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="q" value="{{ busqueda }}">
+                                    <button type="submit" class="btn btn-link btn-sm p-0 text-danger">Quitar</button>
+                                </form>
+                            </div>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+
+                <div class="d-flex justify-content-between align-items-center fs-5 mb-3">
+                    <span>Total</span>
+                    <strong>$ {{ total|floatformat:"0g" }}</strong>
+                </div>
+
+                <form method="post" action="{% url 'ventas:confirmar' %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.cliente.id_for_label }}">Cliente</label>
+                        {{ form.cliente }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.metodo_pago.id_for_label }}">Método de pago</label>
+                        {{ form.metodo_pago }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.observaciones.id_for_label }}">Observaciones</label>
+                        {{ form.observaciones }}
+                    </div>
+                    <button type="submit" class="btn btn-serom w-100"
+                            {% if hay_sin_stock %}disabled{% endif %}>
+                        Registrar venta
+                    </button>
+                    {% if hay_sin_stock %}
+                    <p class="text-danger small mt-2 mb-0">
+                        Ajusta o quita los productos marcados: la cantidad supera el stock.
+                    </p>
+                    {% endif %}
+                </form>
+                {% else %}
+                <p class="text-secondary m-0">
+                    El carrito está vacío. Busca un producto y pulsa “Agregar”.
+                </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

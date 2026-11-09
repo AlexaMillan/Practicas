@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block titulo %}Productos - Serom SB{% endblock %}
+
+{% block contenido %}
+<div class="mb-4">
+    <a href="{% url 'inicio' %}" class="btn btn-serom">
+        ← Regresar al inicio
+    </a>
+</div>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h2 m-0">Productos</h1>
+  <span class="text-secondary">{{ variantes|length }} variantes</span>
+</div>
+
+<form method="get" class="row g-2 mb-4">
+  <div class="col-md-6">
+    <input type="search" name="q" value="{{ busqueda }}" class="form-control"
+           placeholder="Buscar por nombre, marca o SKU">
+  </div>
+  <div class="col-md-4">
+    <select name="categoria" class="form-select">
+      <option value="">Todas las categorías</option>
+      {% for c in categorias %}
+        <option value="{{ c.id }}" {% if categoria_id == c.id|stringformat:"s" %}selected{% endif %}>{{ c.nombre }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2 d-grid">
+    <button type="submit" class="btn btn-serom">Filtrar</button>
+  </div>
+</form>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Producto</th>
+          <th>Talla / medida</th>
+          <th>Color</th>
+          <th>SKU</th>
+          <th>Precio</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for v in variantes %}
+        <tr>
+          <td>
+            <div class="fw-semibold">{{ v.producto.nombre }}</div>
+            <div class="small text-secondary">{{ v.producto.marca|default:"Sin marca" }} · {{ v.producto.categoria.nombre }}</div>
+          </td>
+          <td>{{ v.talla }}</td>
+          <td>{{ v.color|default:"—" }}</td>
+          <td class="text-secondary">{{ v.sku }}</td>
+          <td><span class="etiqueta">$ {{ v.producto.precio_venta|floatformat:"0g" }}</span></td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="5" class="text-center text-secondary py-4">No hay productos que coincidan.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+

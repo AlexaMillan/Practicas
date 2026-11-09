@@ -1,0 +1,47 @@
+
+{% extends "base.html" %}
+
+{% block titulo %}Retirar producto - Serom SB{% endblock %}
+
+{% block contenido %}
+<div class="container py-4">
+    <div class="card shadow-sm mx-auto" style="max-width: 650px;">
+        <div class="card-body p-4">
+            <h2 class="mb-3">Retirar producto del inventario</h2>
+
+            <p>
+                ¿Estás segura de que deseas retirar este producto del inventario?
+            </p>
+
+            <div class="alert alert-warning">
+                <strong>Producto:</strong> {{ variante.producto.nombre }}<br>
+                <strong>Marca:</strong>
+                {{ variante.producto.marca|default:"No especificada" }}<br>
+                <strong>SKU:</strong> {{ variante.sku }}<br>
+                <strong>Talla o medida:</strong> {{ variante.talla }}<br>
+                <strong>Color:</strong>
+                {{ variante.color|default:"No especificado" }}
+            </div>
+
+            <p class="text-muted">
+                El producto se ocultará del inventario activo, pero se conservará
+                su información y su historial de movimientos.
+            </p>
+
+            <form method="post">
+                {% csrf_token %}
+
+                <button type="submit" class="btn btn-danger">
+                    Sí, retirar producto
+                </button>
+
+                <a href="{% url 'inventario:lista' %}"
+                   class="btn btn-outline-secondary">
+                    Cancelar
+                </a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
