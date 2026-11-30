@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block titulo %}Acceso denegado - Serom SB{% endblock %}
+
+{% block contenido %}
+<div class="text-center py-5">
+  <h1 class="display-1">403</h1>
+  <h2 class="h3 mb-3">No tienes permiso para ver esta página</h2>
+  <p class="text-secondary mb-4">
+    Esta sección es solo para administradores. Si crees que es un error,
+    habla con el administrador del sistema.
+  </p>
+  <a href="{% url 'inicio' %}" class="btn btn-serom">Volver al inicio</a>
+</div>
+{% endblock %}

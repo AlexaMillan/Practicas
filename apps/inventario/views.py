@@ -6,6 +6,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 
 from apps.productos.models import Producto, Variante
 
+from apps.usuarios.permisos import solo_administradores
+
 from .forms import ProductoInventarioForm, VarianteInventarioForm
 from .models import MovimientoInventario
 from .services import con_stock, stock_actual
@@ -59,11 +61,11 @@ def lista_inventario(request):
     )
 
 
-@login_required
+@solo_administradores
 @transaction.atomic
 def agregar_producto(request):
     if request.method == "POST":
-        producto_form = ProductoInventarioForm(request.POST)
+        producto_form = ProductoInventarioForm(request.POST, request.FILES)
         variante_form = VarianteInventarioForm(request.POST)
         cantidad = request.POST.get("cantidad_inicial", "0").strip()
 
@@ -94,6 +96,9 @@ def agregar_producto(request):
                     if not producto.activo:
                         producto.activo = True
                         producto.save(update_fields=["activo"])
+                    if datos.get("imagen") and not producto.imagen:
+                        producto.imagen = datos["imagen"]
+                        producto.save(update_fields=["imagen"])
                 else:
                     producto = producto_form.save()
 
@@ -150,7 +155,7 @@ def agregar_producto(request):
     )
 
 
-@login_required
+@solo_administradores
 @transaction.atomic
 def modificar_producto(request, variante_id):
     # select_for_update bloquea la variante mientras se ajusta, para que dos
@@ -165,6 +170,7 @@ def modificar_producto(request, variante_id):
     if request.method == "POST":
         producto_form = ProductoInventarioForm(
             request.POST,
+            request.FILES,
             instance=producto,
         )
         variante_form = VarianteInventarioForm(
@@ -229,11 +235,12 @@ def modificar_producto(request, variante_id):
             "accion": "Guardar cambios",
             "cantidad_inicial": cantidad_nueva,
             "variante": variante,
+            "producto": producto,
         },
     )
 
 
-@login_required
+@solo_administradores
 def eliminar_producto(request, variante_id):
     variante = get_object_or_404(
         Variante.objects.select_related("producto"),

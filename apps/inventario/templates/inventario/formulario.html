@@ -18,7 +18,7 @@
         </a>
     </div>
 
-    <form method="post">
+    <form method="post" enctype="multipart/form-data">
         {% csrf_token %}
 
         <div class="card shadow-sm mb-4">
@@ -27,6 +27,12 @@
             </div>
 
             <div class="card-body">
+                {% if producto.imagen %}
+                    <div class="mb-3">
+                        <div class="form-label">Imagen actual</div>
+                        <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}" class="img-thumbnail" style="max-height: 180px;">
+                    </div>
+                {% endif %}
                 {% for field in producto_form %}
                     {% if field.field.widget.input_type == "checkbox" %}
                         <div class="form-check mb-3">
@@ -44,6 +50,13 @@
                                 {{ field.label }}
                             </label>
                             {{ field }}
+                            {% if field.name == "categoria" and user.is_staff %}
+                                <div class="form-text">
+                                    ¿No está la categoría?
+                                    <a href="{% url 'categoria_crear' %}" target="_blank" rel="noopener">Crear una nueva</a>
+                                    y luego recarga esta página.
+                                </div>
+                            {% endif %}
                             {% if field.help_text %}
                                 <div class="form-text">{{ field.help_text }}</div>
                             {% endif %}

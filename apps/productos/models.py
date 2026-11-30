@@ -1,5 +1,7 @@
-from django.core.validators import MinValueValidator
+from django.core.validators import FileExtensionValidator, MinValueValidator
 from django.db import models
+
+from .validators import validar_tamano_imagen
 
 
 class Categoria(models.Model):
@@ -32,6 +34,16 @@ class Producto(models.Model):
         max_digits=10,
         decimal_places=2,
         validators=[MinValueValidator(0)],
+    )
+    imagen = models.ImageField(
+        "imagen",
+        upload_to="productos/%Y/%m/",
+        blank=True,
+        validators=[
+            FileExtensionValidator(["jpg", "jpeg", "png", "webp"]),
+            validar_tamano_imagen,
+        ],
+        help_text="Formatos JPG, PNG o WEBP. Máximo 5 MB.",
     )
     activo = models.BooleanField("activo", default=True)
     creado_en = models.DateTimeField("creado en", auto_now_add=True)

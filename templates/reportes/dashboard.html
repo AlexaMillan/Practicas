@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block titulo %}Reportes - Serom SB{% endblock %}
+
+{% block contenido %}
+<div class="mb-4">
+  <p class="text-uppercase mb-2" style="color: var(--serom-turquesa); letter-spacing: 3px;">Reportes</p>
+  <h1 class="display-6 mb-1">Resumen del negocio</h1>
+  <p class="text-secondary">Ventas, inventario y alertas de stock en un solo lugar.</p>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg">
+    <div class="card h-100"><div class="card-body">
+      <div class="text-secondary small text-uppercase">Ventas totales</div>
+      <h2 class="mb-0" style="color: var(--serom-turquesa);">$ {{ total_ventas|floatformat:"0g" }}</h2>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg">
+    <div class="card h-100"><div class="card-body">
+      <div class="text-secondary small text-uppercase">Transacciones</div>
+      <h2 class="mb-0">{{ cantidad_ventas }}</h2>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg">
+    <div class="card h-100"><div class="card-body">
+      <div class="text-secondary small text-uppercase">Ticket promedio</div>
+      <h2 class="mb-0">$ {{ ticket_promedio|floatformat:"0g" }}</h2>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg">
+    <div class="card h-100"><div class="card-body">
+      <div class="text-secondary small text-uppercase">Valor del inventario</div>
+      <h2 class="mb-0">$ {{ valor_inventario|floatformat:"0g" }}</h2>
+      <div class="text-secondary small">{{ unidades_inventario }} unidades</div>
+    </div></div>
+  </div>
+  <div class="col-12 col-lg">
+    <div class="card h-100"><div class="card-body">
+      <div class="text-secondary small text-uppercase">Con bajo stock</div>
+      <h2 class="mb-0" style="color: {% if cantidad_bajo_stock %}#ff6b81{% else %}var(--serom-turquesa){% endif %};">{{ cantidad_bajo_stock }}</h2>
+      <div class="text-secondary small">variantes por reponer</div>
+    </div></div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card h-100"><div class="card-body d-flex flex-column">
+      <h3 class="h4">Inventario actual</h3>
+      <p class="text-secondary">Existencias y valor de cada producto, con filtros y exportación a Excel.</p>
+      <a href="{% url 'reportes_inventario' %}" class="btn btn-serom mt-auto">Ver reporte</a>
+    </div></div>
+  </div>
+  <div class="col-md-4">
+    <div class="card h-100"><div class="card-body d-flex flex-column">
+      <h3 class="h4">Productos con bajo stock</h3>
+      <p class="text-secondary">Lo que se agotó o está por debajo del mínimo, para reponer a tiempo.</p>
+      <a href="{% url 'reportes_bajo_stock' %}" class="btn btn-serom mt-auto">Ver reporte</a>
+    </div></div>
+  </div>
+  <div class="col-md-4">
+    <div class="card h-100"><div class="card-body d-flex flex-column">
+      <h3 class="h4">Ventas por período</h3>
+      <p class="text-secondary">Totales, métodos de pago, vendedores y productos más vendidos.</p>
+      <a href="{% url 'reportes_ventas' %}" class="btn btn-serom mt-auto">Ver reporte</a>
+    </div></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body pb-0"><h3 class="h4">Últimas ventas</h3></div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr><th>N.º</th><th>Fecha</th><th>Vendedor</th><th>Método de pago</th><th>Total</th><th>Estado</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for venta in ventas_recientes %}
+        <tr>
+          <td>{{ venta.pk }}</td>
+          <td>{{ venta.fecha|date:"d/m/Y H:i" }}</td>
+          <td>{{ venta.vendedor.get_full_name|default:venta.vendedor.username }}</td>
+          <td>{{ venta.get_metodo_pago_display }}</td>
+          <td><span class="etiqueta">$ {{ venta.total|floatformat:"0g" }}</span></td>
+          <td>
+            <span class="badge {% if venta.estado == 'COMPLETADA' %}text-bg-success{% else %}text-bg-danger{% endif %}">{{ venta.get_estado_display }}</span>
+          </td>
+          <td class="text-end"><a href="{% url 'ventas:comprobante' venta.pk %}" class="btn btn-sm btn-outline-light">Comprobante</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center text-secondary py-4">Todavía no hay ventas registradas.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

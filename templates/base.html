@@ -32,6 +32,17 @@
         <li class="nav-item">
           <a class="nav-link {% if request.resolver_match.namespace == 'ventas' %}active{% endif %}" href="{% url 'ventas:nueva' %}">Ventas</a>
         </li>
+        {% if user.is_staff %}
+        <li class="nav-item">
+          <a class="nav-link {% if 'reportes' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'reportes_panel' %}">Reportes</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if 'categoria' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'categorias_lista' %}">Categorías</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.resolver_match.namespace == 'usuarios' %}active{% endif %}" href="{% url 'usuarios:lista' %}">Usuarios</a>
+        </li>
+        {% endif %}
       </ul>
       <div class="ms-auto d-flex align-items-center gap-3">
         <span class="text-secondary d-none d-sm-inline">{{ user.get_full_name|default:user.username }}</span>

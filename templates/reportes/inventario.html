@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block titulo %}Inventario actual - Serom SB{% endblock %}
+
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h2 m-0">Inventario actual</h1>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'reportes_panel' %}" class="btn btn-outline-secondary">← Reportes</a>
+    <a href="?{% if request.GET %}{{ request.GET.urlencode }}&{% endif %}formato=csv" class="btn btn-outline-light">Exportar a Excel (CSV)</a>
+  </div>
+</div>
+
+<form method="get" class="row g-2 mb-4">
+  <div class="col-md-6">
+    <input type="search" name="q" value="{{ busqueda }}" class="form-control" placeholder="Buscar por nombre, marca o SKU">
+  </div>
+  <div class="col-md-4">
+    <select name="categoria" class="form-select">
+      <option value="">Todas las categorías</option>
+      {% for c in categorias %}
+        <option value="{{ c.id }}" {% if categoria_id == c.id|stringformat:"s" %}selected{% endif %}>{{ c.nombre }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2 d-grid"><button type="submit" class="btn btn-serom">Filtrar</button></div>
+</form>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-6">
+    <div class="card"><div class="card-body">
+      <div class="text-secondary small text-uppercase">Unidades en inventario</div>
+      <h2 class="mb-0" style="color: var(--serom-turquesa);">{{ unidades }}</h2>
+    </div></div>
+  </div>
+  <div class="col-sm-6">
+    <div class="card"><div class="card-body">
+      <div class="text-secondary small text-uppercase">Valor a precio de venta</div>
+      <h2 class="mb-0">$ {{ valor_total|floatformat:"0g" }}</h2>
+    </div></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Producto</th><th>Categoría</th><th>Talla / medida</th><th>Color</th><th>SKU</th>
+          <th>Precio</th><th>Existencias</th><th class="text-end">Valor</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for f in filas %}
+        <tr>
+          <td>
+            <div class="fw-semibold">{{ f.variante.producto.nombre }}</div>
+            <small class="text-secondary">{{ f.variante.producto.marca|default:"Sin marca" }}</small>
+          </td>
+          <td>{{ f.variante.producto.categoria.nombre }}</td>
+          <td>{{ f.variante.talla }}</td>
+          <td>{{ f.variante.color|default:"—" }}</td>
+          <td class="text-secondary">{{ f.variante.sku }}</td>
+          <td><span class="etiqueta">$ {{ f.variante.producto.precio_venta|floatformat:"0g" }}</span></td>
+          <td>
+            {% if f.variante.stock <= f.variante.stock_minimo %}
+              <span class="etiqueta etiqueta-alerta">{{ f.variante.stock }}</span>
+            {% else %}
+              <span class="etiqueta etiqueta-stock">{{ f.variante.stock }}</span>
+            {% endif %}
+          </td>
+          <td class="text-end">$ {{ f.valor|floatformat:"0g" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" class="text-center text-secondary py-4">No hay productos que coincidan.</td></tr>
+        {% endfor %}
+      </tbody>
+      {% if filas %}
+      <tfoot>
+        <tr class="fw-semibold">
+          <td colspan="6" class="text-end">Totales</td>
+          <td>{{ unidades }}</td>
+          <td class="text-end">$ {{ valor_total|floatformat:"0g" }}</td>
+        </tr>
+      </tfoot>
+      {% endif %}
+    </table>
+  </div>
+</div>
+{% endblock %}

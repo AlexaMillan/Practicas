@@ -10,9 +10,11 @@
         <a href="{% url 'inicio' %}" class="btn btn-outline-secondary">
             ← Regresar al inicio
         </a>
+        {% if user.is_staff %}
         <a href="{% url 'inventario:agregar' %}" class="btn btn-serom">
             + Agregar producto
         </a>
+        {% endif %}
     </div>
 </div>
 
@@ -43,7 +45,9 @@
                     <th>Precio</th>
                     <th>Existencias</th>
                     <th>Estado</th>
+                    {% if user.is_staff %}
                     <th class="text-end">Acciones</th>
+                    {% endif %}
                 </tr>
             </thead>
 
@@ -51,10 +55,19 @@
                 {% for v in variantes %}
                 <tr>
                     <td>
-                        <div class="fw-semibold">{{ v.producto.nombre }}</div>
-                        <small class="text-secondary">
-                            {{ v.producto.marca|default:"Sin marca" }}
-                        </small>
+                        <div class="d-flex align-items-center gap-2">
+                            {% if v.producto.imagen %}
+                                <img src="{{ v.producto.imagen.url }}" alt="" class="miniatura" loading="lazy">
+                            {% else %}
+                                <div class="miniatura miniatura-vacia"></div>
+                            {% endif %}
+                            <div>
+                                <div class="fw-semibold">{{ v.producto.nombre }}</div>
+                                <small class="text-secondary">
+                                    {{ v.producto.marca|default:"Sin marca" }}
+                                </small>
+                            </div>
+                        </div>
                     </td>
 
                     <td>{{ v.producto.categoria.nombre }}</td>
@@ -81,6 +94,7 @@
                         {% endif %}
                     </td>
 
+                    {% if user.is_staff %}
                     <td class="text-end text-nowrap">
                         <a href="{% url 'inventario:modificar' v.pk %}" class="btn btn-sm btn-outline-light">
                             Modificar
@@ -89,11 +103,12 @@
                             Retirar
                         </a>
                     </td>
+                    {% endif %}
                 </tr>
 
                 {% empty %}
                 <tr>
-                    <td colspan="9" class="text-center text-secondary py-4">
+                    <td colspan="{% if user.is_staff %}9{% else %}8{% endif %}" class="text-center text-secondary py-4">
                         No hay productos que coincidan en el inventario.
                     </td>
                 </tr>

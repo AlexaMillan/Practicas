@@ -127,9 +127,14 @@ USE_TZ = True
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 
+# Imágenes que se suben desde el sistema (fotos de productos)
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
+
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "inicio"
 LOGOUT_REDIRECT_URL = "login"
 
 # Los avisos de error usan la clase alert-danger de Bootstrap
 MESSAGE_TAGS = {messages_constants.ERROR: "danger"}
+

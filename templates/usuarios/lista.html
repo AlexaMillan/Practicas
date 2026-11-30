@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block titulo %}Usuarios - Serom SB{% endblock %}
+
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h2 m-0">Usuarios</h1>
+  <a href="{% url 'usuarios:crear' %}" class="btn btn-serom">+ Registrar usuario</a>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Usuario</th>
+          <th>Nombre</th>
+          <th>Correo</th>
+          <th>Teléfono</th>
+          <th>Rol</th>
+          <th>Estado</th>
+          <th class="text-end">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in usuarios %}
+        <tr>
+          <td class="fw-semibold">{{ u.username }}</td>
+          <td>{{ u.get_full_name|default:"—" }}</td>
+          <td>{{ u.email|default:"—" }}</td>
+          <td>{{ u.telefono|default:"—" }}</td>
+          <td>
+            {% if u.is_staff %}
+              <span class="badge text-bg-warning">Administrador</span>
+            {% else %}
+              <span class="badge text-bg-info">Vendedor</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if u.is_active %}
+              <span class="badge text-bg-success">Activo</span>
+            {% else %}
+              <span class="badge text-bg-secondary">Inactivo</span>
+            {% endif %}
+          </td>
+          <td class="text-end">
+            <form method="post" action="{% url 'usuarios:estado' u.pk %}" class="d-inline">
+              {% csrf_token %}
+              <button type="submit"
+                      class="btn btn-sm {% if u.is_active %}btn-outline-danger{% else %}btn-outline-light{% endif %}"
+                      {% if u.pk == user.pk %}disabled{% endif %}>
+                {% if u.is_active %}Desactivar{% else %}Activar{% endif %}
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7" class="text-center text-secondary py-4">No hay usuarios registrados.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
